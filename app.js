@@ -110,7 +110,39 @@ const known={
  'omeprazole|warfarin':{severity:'moderate',mechanism:'Potential metabolic interaction may alter anticoagulant response in some patients.',clinicalEffect:'INR or bleeding risk may change.',management:'Educational demo: monitor anticoagulation when clinically appropriate.',confidence:'medium'}
 };
 function offlineInteractions(body){const ds=[...new Set((body.drugs||[]).map(x=>String(x).trim()).filter(Boolean))]; if(ds.length<2)throw new Error(t('need2')); const pairs=[]; for(let i=0;i<ds.length;i++)for(let j=i+1;j<ds.length;j++){const k=[ds[i].toLowerCase(),ds[j].toLowerCase()].sort().join('|'); const x=known[k]||{severity:'none-known',mechanism:'No interaction is stored in this offline demonstration database.',clinicalEffect:'No conclusion should be used for clinical decision-making.',management:'Check an authoritative drug-interaction reference for real clinical use.',confidence:'low'}; pairs.push({drugs:[ds[i],ds[j]],...x});} const d=db();d.interactionRuns++;save(d);return {pairs,summary:lang==='ar'?'تم التحليل باستخدام قاعدة البيانات التجريبية المحلية. النتائج للتعليم والعرض فقط.':'Analysis completed with the local demonstration database. Results are for education and showcase use only.'};}
-async function api(path,body){await new Promise(r=>setTimeout(r,path.includes('eval')?120:650)); if(path==='/api/study')return offlineStudy(body); if(path==='/api/interactions')return offlineInteractions(body); if(path==='/api/eval')return db(); if(path==='/api/flag'){const d=db();d.flags[body.verdict]=(d.flags[body.verdict]||0)+1;if(body.note)d.notes.unshift({feature:body.feature,verdict:body.verdict,note:body.note});d.notes=d.notes.slice(0,30);save(d);return {ok:true};} throw new Error(t('err'));}
+async function api(path, body) {
+  if (path === "/api/eval") return db();
+
+  if (path === "/api/flag") {
+    const d = db();
+    d.flags[body.verdict] = (d.flags[body.verdict] || 0) + 1;
+    if (body.note) d.notes.unshift({
+      feature: body.feature,
+      verdict: body.verdict,
+      note: body.note
+    });
+    d.notes = d.notes.slice(0, 30);
+    save(d);
+    return { ok: true };
+  }
+
+  if (path === "/api/study" || path === "/api/interactions") {
+    const response = await fetch(
+      "https://pharmamind-ai.oomoo9323.workers.dev" + path,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      }
+    );
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || t("err"));
+    return data;
+  }
+
+  throw new Error(t("err"));
+}
+
 const setMsg = (node, text, cls = "info", spin = false) => {
   node.className = "msg " + cls; node.replaceChildren();
   if (spin) node.append(el("span", { class: "spin" }));
