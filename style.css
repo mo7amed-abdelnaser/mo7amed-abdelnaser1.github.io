@@ -202,3 +202,11 @@ main,.trust,.site-footer,.identity-panel,.visual-grid{position:relative;z-index:
   width:116px;height:116px;border-radius:38px;background:linear-gradient(145deg,#eafffb,#8cebd9);
   color:#08796f;font-size:58px;font-weight:900;box-shadow:0 22px 65px rgba(0,0,0,.25),0 0 55px rgba(94,234,212,.3)
 }
+
+/* Reliability patch: content must never stay hidden if an animation observer fails. */
+.reveal,.visual-card,.identity-panel{opacity:1!important;transform:none!important}
+.reveal.visible,.visual-card.visible,.identity-panel.visible{opacity:1;transform:none}
+.tab[hidden]{display:none!important}
+#mascotCanvas{display:block;width:100%;height:100%;min-height:260px}
+.mascot-shell{position:relative;isolation:isolate}
+.mascot-shell.mascot-fallback:after{content:none!important}

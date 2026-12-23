@@ -307,3 +307,102 @@ applyLang();
 
 // Showcase boot sequence
 window.addEventListener("load",()=>setTimeout(()=>document.getElementById("boot")?.classList.add("hide"),900));
+
+// ---------- Reliability / navigation / Pharma Buddy ----------
+(function () {
+  const tabButtons = [...document.querySelectorAll('#tabs [data-tab]')];
+  const tabPanels = [...document.querySelectorAll('main .tab[id^="tab-"]')];
+  function openTab(name) {
+    const panel = document.getElementById('tab-' + name);
+    if (!panel) return;
+    tabButtons.forEach((button) => {
+      const active = button.dataset.tab === name;
+      button.classList.toggle('on', active);
+      button.setAttribute('aria-selected', String(active));
+      button.setAttribute('tabindex', active ? '0' : '-1');
+    });
+    tabPanels.forEach((section) => {
+      const active = section === panel;
+      section.classList.toggle('on', active);
+      section.hidden = !active;
+    });
+    if (name === 'eval' && typeof loadEval === 'function') loadEval();
+  }
+  tabButtons.forEach((button) => {
+    button.addEventListener('click', () => openTab(button.dataset.tab));
+    button.setAttribute('aria-controls', 'tab-' + button.dataset.tab);
+  });
+  document.querySelectorAll('[data-tab]:not(#tabs [data-tab])').forEach((button) => {
+    button.addEventListener('click', () => openTab(button.dataset.tab));
+  });
+  // Make reveal effects progressive only; content remains visible without JS.
+  try {
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver((entries) => entries.forEach((entry) => {
+        if (entry.isIntersecting) { entry.target.classList.add('visible'); observer.unobserve(entry.target); }
+      }), { threshold: 0.08 });
+      document.querySelectorAll('.reveal,.visual-card,.identity-panel').forEach((node) => observer.observe(node));
+    }
+  } catch (_) { /* Static content remains visible. */ }
+
+  // Lightweight canvas mascot: works without WebGL or third-party 3D libraries.
+  const canvas = document.getElementById('mascotCanvas');
+  const shell = document.getElementById('mascotShell');
+  if (!canvas || !shell) return;
+  const ctx = canvas.getContext && canvas.getContext('2d');
+  if (!ctx) { shell.classList.add('mascot-fallback'); return; }
+  let pointer = { x: 0, y: 0 }, target = { x: 0, y: 0 }, frame = 0;
+  const resize = () => {
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.max(1, Math.round(rect.width * dpr));
+    canvas.height = Math.max(1, Math.round(rect.height * dpr));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  };
+  const draw = () => {
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (!w || !h) { requestAnimationFrame(draw); return; }
+    ctx.clearRect(0, 0, w, h);
+    pointer.x += (target.x - pointer.x) * .075;
+    pointer.y += (target.y - pointer.y) * .075;
+    const cx = w / 2, cy = h * .48 + Math.sin(frame * .025) * 5;
+    const rx = Math.min(w * .23, 112), ry = Math.min(h * .34, 132);
+    // Soft halo and orbit
+    const halo = ctx.createRadialGradient(cx, cy, 12, cx, cy, rx * 1.8);
+    halo.addColorStop(0, 'rgba(45,212,191,.22)'); halo.addColorStop(1, 'rgba(45,212,191,0)');
+    ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(cx, cy, rx * 1.8, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(94,234,212,.38)'; ctx.lineWidth = 1.2; ctx.setLineDash([5, 8]);
+    ctx.beginPath(); ctx.ellipse(cx, cy, rx * 1.42, ry * 1.12, -.16, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+    // Capsule body
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(Math.sin(frame * .018) * .035);
+    const body = ctx.createLinearGradient(-rx, -ry, rx, ry);
+    body.addColorStop(0, '#ffffff'); body.addColorStop(.55, '#e6fffb'); body.addColorStop(1, '#8cebd9');
+    ctx.shadowColor = 'rgba(45,212,191,.3)'; ctx.shadowBlur = 28;
+    ctx.fillStyle = body; ctx.strokeStyle = '#b7f4e8'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(-rx, -ry, rx * 2, ry * 2, rx * .72); ctx.fill(); ctx.stroke(); ctx.shadowBlur = 0;
+    // Face panel
+    ctx.fillStyle = '#092b32'; ctx.beginPath(); ctx.roundRect(-rx * .78, -ry * .48, rx * 1.56, ry * .92, rx * .42); ctx.fill();
+    const eyeY = -ry * .08, eyeX = rx * .36;
+    [-eyeX, eyeX].forEach((ex) => {
+      ctx.fillStyle = '#e8ffff'; ctx.beginPath(); ctx.ellipse(ex, eyeY, rx * .17, ry * .17, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#20c8d2'; ctx.beginPath(); ctx.arc(ex + pointer.x * rx * .09, eyeY + pointer.y * ry * .08, rx * .105, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#06242b'; ctx.beginPath(); ctx.arc(ex + pointer.x * rx * .11, eyeY + pointer.y * ry * .09, rx * .052, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(ex - rx * .035, eyeY - ry * .045, rx * .035, 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.strokeStyle = '#6ce7d1'; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(0, ry * .2, rx * .17, .18, Math.PI - .18); ctx.stroke();
+    // Pharmacy cross badge
+    ctx.fillStyle = '#0f766e'; ctx.beginPath(); ctx.arc(0, ry * .72, rx * .19, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.fillRect(-rx * .035, ry * .62, rx * .07, ry * .2); ctx.fillRect(-rx * .1, ry * .685, rx * .2, ry * .07);
+    ctx.restore();
+    frame++; requestAnimationFrame(draw);
+  };
+  new ResizeObserver(resize).observe(canvas); resize();
+  shell.addEventListener('pointermove', (event) => {
+    const r = shell.getBoundingClientRect(); target.x = Math.max(-1, Math.min(1, (event.clientX - r.left - r.width / 2) / (r.width / 2)));
+    target.y = Math.max(-1, Math.min(1, (event.clientY - r.top - r.height / 2) / (r.height / 2)));
+  });
+  shell.addEventListener('pointerleave', () => { target = { x: 0, y: 0 }; });
+  draw();
+  // Keep the startup overlay from trapping the page if load events are delayed.
+  window.setTimeout(() => document.getElementById('boot')?.classList.add('hide'), 1800);
+})();
