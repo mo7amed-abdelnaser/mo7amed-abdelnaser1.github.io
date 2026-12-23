@@ -5,8 +5,8 @@ const T = {
     tab_study: "Study Generator", tab_inter: "Drug Interactions", tab_eval: "AI Evaluation",
     disclaimer: "Educational tool only. AI can make mistakes — verify against official references (BNF, Lexicomp, Micromedex) before any clinical use.",
     study_title: "Turn any lecture into a practice exam",
-    study_sub: "Upload a PDF or paste lecture text. Get MCQs with explanations and flashcards — each question is checked against your lecture text.",
-    upload: "Upload PDF / TXT", or_paste: "or paste text below",
+    study_sub: "Upload PDF, PowerPoint or TXT, or paste lecture text. Get AI-generated MCQs with explanations and flashcards — each question is checked against your lecture text.",
+    upload: "Upload PDF / PPTX / TXT", or_paste: "or paste text below",
     paste_ph: "Paste your lecture notes here (min. 200 characters)…",
     n_mcq: "MCQs", n_flash: "Flashcards", generate: "Generate",
     quiz: "Quiz", cards: "Flashcards", chars: "characters",
@@ -20,7 +20,7 @@ const T = {
     inter_sub: "Add two or more drugs. Get severity, mechanism, clinical effect and management — explained simply.",
     drug_ph: "Type a drug name and press Enter (e.g. Warfarin)", add: "Add", try: "Try:", check: "Check interactions",
     checking: "Analyzing interactions…", need2: "Add at least two drugs.",
-    severity: { major: "Major", moderate: "Moderate", minor: "Minor", "none-known": "None known" },
+    severity: { major: "Major", moderate: "Moderate", minor: "Minor", "none-known": "None known", unknown: "Unknown" },
     mechanism: "Mechanism", effect: "Clinical effect", mgmt: "Management", confidence: "AI confidence",
     conf: { high: "High", medium: "Medium", low: "Low" },
     eval_title: "How well does the AI actually perform?",
@@ -34,8 +34,8 @@ const T = {
     tab_study: "مولّد الأسئلة", tab_inter: "التفاعلات الدوائية", tab_eval: "تقييم الذكاء الاصطناعي",
     disclaimer: "أداة تعليمية فقط. الذكاء الاصطناعي ممكن يغلط — راجع المراجع الرسمية (BNF, Lexicomp, Micromedex) قبل أي استخدام إكلينيكي.",
     study_title: "حوّل أي محاضرة لامتحان تدريبي",
-    study_sub: "ارفع PDF أو الصق نص المحاضرة. هتطلع لك أسئلة MCQ بشرح وفلاش كاردز — وكل سؤال بيتراجع على نص محاضرتك.",
-    upload: "ارفع PDF / TXT", or_paste: "أو الصق النص تحت",
+    study_sub: "ارفع PDF أو PowerPoint أو TXT، أو الصق نص المحاضرة. الذكاء الاصطناعي هيجهز أسئلة MCQ بشرح وفلاش كاردز — وكل سؤال بيتراجع على نص محاضرتك.",
+    upload: "ارفع PDF / PPTX / TXT", or_paste: "أو الصق النص تحت",
     paste_ph: "الصق ملاحظات المحاضرة هنا (٢٠٠ حرف على الأقل)…",
     n_mcq: "عدد الأسئلة", n_flash: "عدد الفلاش كاردز", generate: "ولّد",
     quiz: "اختبار", cards: "فلاش كاردز", chars: "حرف",
@@ -49,7 +49,7 @@ const T = {
     inter_sub: "ضيف دوائين أو أكتر. هتعرف الخطورة والآلية والتأثير الإكلينيكي والتعامل معاه — بشرح مبسط.",
     drug_ph: "اكتب اسم الدواء واضغط Enter (مثلاً Warfarin)", add: "إضافة", try: "جرّب:", check: "افحص التفاعلات",
     checking: "جاري تحليل التفاعلات…", need2: "ضيف دوائين على الأقل.",
-    severity: { major: "شديد", moderate: "متوسط", minor: "بسيط", "none-known": "غير معروف" },
+    severity: { major: "شديد", moderate: "متوسط", minor: "بسيط", "none-known": "لا توجد بيانات", unknown: "غير مؤكد" },
     mechanism: "الآلية", effect: "التأثير الإكلينيكي", mgmt: "التعامل", confidence: "ثقة الذكاء الاصطناعي",
     conf: { high: "عالية", medium: "متوسطة", low: "منخفضة" },
     eval_title: "الـAI شغّال كويس قد إيه فعلاً؟",
@@ -77,8 +77,6 @@ function applyLang() {
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
   $("#langBtn").textContent = lang === "ar" ? "English" : "عربي";
-  if ($("#clearLectureBtn")) $("#clearLectureBtn").textContent = lang === "ar" ? "مسح المحاضرة" : "Clear lecture";
-  if ($("#clearDrugsBtn")) $("#clearDrugsBtn").textContent = lang === "ar" ? "مسح الكل" : "Clear all";
   $$("[data-i18n]").forEach((n) => (n.textContent = t(n.dataset.i18n)));
   $$("[data-i18n-ph]").forEach((n) => (n.placeholder = t(n.dataset.i18nPh)));
   updateCount(); renderChips(); if (state.study) renderStudy(); if (lastInter) renderInter(lastInter);
@@ -112,39 +110,32 @@ const known={
  'omeprazole|warfarin':{severity:'moderate',mechanism:'Potential metabolic interaction may alter anticoagulant response in some patients.',clinicalEffect:'INR or bleeding risk may change.',management:'Educational demo: monitor anticoagulation when clinically appropriate.',confidence:'medium'}
 };
 function offlineInteractions(body){const ds=[...new Set((body.drugs||[]).map(x=>String(x).trim()).filter(Boolean))]; if(ds.length<2)throw new Error(t('need2')); const pairs=[]; for(let i=0;i<ds.length;i++)for(let j=i+1;j<ds.length;j++){const k=[ds[i].toLowerCase(),ds[j].toLowerCase()].sort().join('|'); const x=known[k]||{severity:'none-known',mechanism:'No interaction is stored in this offline demonstration database.',clinicalEffect:'No conclusion should be used for clinical decision-making.',management:'Check an authoritative drug-interaction reference for real clinical use.',confidence:'low'}; pairs.push({drugs:[ds[i],ds[j]],...x});} const d=db();d.interactionRuns++;save(d);return {pairs,summary:lang==='ar'?'تم التحليل باستخدام قاعدة البيانات التجريبية المحلية. النتائج للتعليم والعرض فقط.':'Analysis completed with the local demonstration database. Results are for education and showcase use only.'};}
-async function api(path, body) {
+const API_BASE = (window.PHARMAMIND_API_BASE || "").replace(/\/$/, "");
+async function api(path, body = {}) {
   if (path === "/api/eval") return db();
-
   if (path === "/api/flag") {
-    const d = db();
-    d.flags[body.verdict] = (d.flags[body.verdict] || 0) + 1;
-    if (body.note) d.notes.unshift({
-      feature: body.feature,
-      verdict: body.verdict,
-      note: body.note
-    });
-    d.notes = d.notes.slice(0, 30);
-    save(d);
-    return { ok: true };
+    const d = db(); d.flags[body.verdict] = (d.flags[body.verdict] || 0) + 1;
+    if (body.note) d.notes.unshift({ feature: body.feature, verdict: body.verdict, note: body.note });
+    d.notes = d.notes.slice(0, 30); save(d); return { ok: true };
   }
-
-  if (path === "/api/study" || path === "/api/interactions") {
-    const response = await fetch(
-      "https://pharmamind-ai.oomoo9323.workers.dev" + path,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body)
-      }
-    );
-    const data = await response.json();
-    if (!response.ok) throw new Error(data.error || t("err"));
-    return data;
+  const response = await fetch(`${API_BASE}${path}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ...body, lang })
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || `AI service error (${response.status})`);
+  const stats = db();
+  if (path === "/api/study") {
+    stats.studyRuns = (stats.studyRuns || 0) + 1;
+    stats.mcqsGenerated = (stats.mcqsGenerated || 0) + (data.mcqs || []).length;
+    stats.mcqsUngrounded = (stats.mcqsUngrounded || 0) + (data.stats?.ungrounded || 0);
+    save(stats);
+  } else if (path === "/api/interactions") {
+    stats.interactionRuns = (stats.interactionRuns || 0) + 1; save(stats);
   }
-
-  throw new Error(t("err"));
+  return data;
 }
-
 const setMsg = (node, text, cls = "info", spin = false) => {
   node.className = "msg " + cls; node.replaceChildren();
   if (spin) node.append(el("span", { class: "spin" }));
@@ -173,16 +164,56 @@ const lecture = $("#lecture");
 function updateCount() { $("#charCount").textContent = lecture.value.length.toLocaleString() + " " + t("chars"); }
 lecture.addEventListener("input", updateCount);
 $("#pickBtn").onclick = () => $("#pdfIn").click();
+async function loadScriptOnce(src, test) {
+  if (test()) return;
+  await new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = src; script.onload = resolve; script.onerror = () => reject(new Error("Could not load document reader library. Check your internet connection."));
+    document.head.append(script);
+  });
+}
+async function extractPdf(file) {
+  await loadScriptOnce("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js", () => !!window.pdfjsLib);
+  pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+  const pages = [];
+  for (let i = 1; i <= pdf.numPages; i++) {
+    const page = await pdf.getPage(i);
+    const content = await page.getTextContent();
+    pages.push(`[Page ${i}] ` + content.items.map(x => x.str).join(" "));
+  }
+  return pages.join("\n\n");
+}
+async function extractPptx(file) {
+  await loadScriptOnce("https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js", () => !!window.JSZip);
+  const zip = await JSZip.loadAsync(file);
+  const names = Object.keys(zip.files).filter(n => /^ppt\/slides\/slide\d+\.xml$/.test(n)).sort((a,b) => {
+    const na = +(a.match(/slide(\d+)/)[1]), nb = +(b.match(/slide(\d+)/)[1]); return na-nb;
+  });
+  if (!names.length) throw new Error("No readable slides found in this PowerPoint file.");
+  const slides = [];
+  for (let i = 0; i < names.length; i++) {
+    const xml = await zip.file(names[i]).async("text");
+    const doc = new DOMParser().parseFromString(xml, "application/xml");
+    const text = [...doc.getElementsByTagName("a:t")].map(n => n.textContent).join(" ");
+    slides.push(`[Slide ${i + 1}] ${text}`);
+  }
+  return slides.join("\n\n");
+}
 $("#pdfIn").onchange = async (e) => {
   const f = e.target.files[0]; if (!f) return;
   const msg = $("#studyMsg");
   try {
     setMsg(msg, t("reading"), "info", true);
-    let text = "";
-    if (f.name.toLowerCase().endsWith(".txt")) text = await f.text();
-    else throw new Error(lang === "ar" ? "نسخة العرض بدون إنترنت تدعم TXT أو لصق النص مباشرة" : "Offline edition supports TXT files or pasted text.");
-    lecture.value = text.replace(/[ \t]+/g, " ").trim().slice(0, 60000);
-    updateCount(); setMsg(msg, "");
+    const ext = f.name.toLowerCase().split(".").pop();
+    if (!["txt", "pdf", "pptx"].includes(ext)) throw new Error("Supported formats: PDF, PPTX and TXT.");
+    if (f.size > 25 * 1024 * 1024) throw new Error("Maximum file size is 25 MB.");
+    let text = ext === "txt" ? await f.text() : ext === "pdf" ? await extractPdf(f) : await extractPptx(f);
+    text = text.replace(/[ \\t]+/g, " ").trim();
+    if (text.length < 80) throw new Error("Very little selectable text was found. Scanned PDFs need OCR before they can be analyzed.");
+    lecture.value = text.slice(0, 100000);
+    updateCount();
+    setMsg(msg, `${f.name} · ${ext.toUpperCase()} · ${text.length.toLocaleString()} characters extracted`, "info");
   } catch (err) { setMsg(msg, t("err") + ": " + err.message, "err"); }
   e.target.value = "";
 };
@@ -307,102 +338,3 @@ applyLang();
 
 // Showcase boot sequence
 window.addEventListener("load",()=>setTimeout(()=>document.getElementById("boot")?.classList.add("hide"),900));
-
-// ---------- Reliability / navigation / Pharma Buddy ----------
-(function () {
-  const tabButtons = [...document.querySelectorAll('#tabs [data-tab]')];
-  const tabPanels = [...document.querySelectorAll('main .tab[id^="tab-"]')];
-  function openTab(name) {
-    const panel = document.getElementById('tab-' + name);
-    if (!panel) return;
-    tabButtons.forEach((button) => {
-      const active = button.dataset.tab === name;
-      button.classList.toggle('on', active);
-      button.setAttribute('aria-selected', String(active));
-      button.setAttribute('tabindex', active ? '0' : '-1');
-    });
-    tabPanels.forEach((section) => {
-      const active = section === panel;
-      section.classList.toggle('on', active);
-      section.hidden = !active;
-    });
-    if (name === 'eval' && typeof loadEval === 'function') loadEval();
-  }
-  tabButtons.forEach((button) => {
-    button.addEventListener('click', () => openTab(button.dataset.tab));
-    button.setAttribute('aria-controls', 'tab-' + button.dataset.tab);
-  });
-  document.querySelectorAll('[data-tab]:not(#tabs [data-tab])').forEach((button) => {
-    button.addEventListener('click', () => openTab(button.dataset.tab));
-  });
-  // Make reveal effects progressive only; content remains visible without JS.
-  try {
-    if ('IntersectionObserver' in window) {
-      const observer = new IntersectionObserver((entries) => entries.forEach((entry) => {
-        if (entry.isIntersecting) { entry.target.classList.add('visible'); observer.unobserve(entry.target); }
-      }), { threshold: 0.08 });
-      document.querySelectorAll('.reveal,.visual-card,.identity-panel').forEach((node) => observer.observe(node));
-    }
-  } catch (_) { /* Static content remains visible. */ }
-
-  // Lightweight canvas mascot: works without WebGL or third-party 3D libraries.
-  const canvas = document.getElementById('mascotCanvas');
-  const shell = document.getElementById('mascotShell');
-  if (!canvas || !shell) return;
-  const ctx = canvas.getContext && canvas.getContext('2d');
-  if (!ctx) { shell.classList.add('mascot-fallback'); return; }
-  let pointer = { x: 0, y: 0 }, target = { x: 0, y: 0 }, frame = 0;
-  const resize = () => {
-    const rect = canvas.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.max(1, Math.round(rect.width * dpr));
-    canvas.height = Math.max(1, Math.round(rect.height * dpr));
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  };
-  const draw = () => {
-    const w = canvas.clientWidth, h = canvas.clientHeight;
-    if (!w || !h) { requestAnimationFrame(draw); return; }
-    ctx.clearRect(0, 0, w, h);
-    pointer.x += (target.x - pointer.x) * .075;
-    pointer.y += (target.y - pointer.y) * .075;
-    const cx = w / 2, cy = h * .48 + Math.sin(frame * .025) * 5;
-    const rx = Math.min(w * .23, 112), ry = Math.min(h * .34, 132);
-    // Soft halo and orbit
-    const halo = ctx.createRadialGradient(cx, cy, 12, cx, cy, rx * 1.8);
-    halo.addColorStop(0, 'rgba(45,212,191,.22)'); halo.addColorStop(1, 'rgba(45,212,191,0)');
-    ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(cx, cy, rx * 1.8, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = 'rgba(94,234,212,.38)'; ctx.lineWidth = 1.2; ctx.setLineDash([5, 8]);
-    ctx.beginPath(); ctx.ellipse(cx, cy, rx * 1.42, ry * 1.12, -.16, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
-    // Capsule body
-    ctx.save(); ctx.translate(cx, cy); ctx.rotate(Math.sin(frame * .018) * .035);
-    const body = ctx.createLinearGradient(-rx, -ry, rx, ry);
-    body.addColorStop(0, '#ffffff'); body.addColorStop(.55, '#e6fffb'); body.addColorStop(1, '#8cebd9');
-    ctx.shadowColor = 'rgba(45,212,191,.3)'; ctx.shadowBlur = 28;
-    ctx.fillStyle = body; ctx.strokeStyle = '#b7f4e8'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.roundRect(-rx, -ry, rx * 2, ry * 2, rx * .72); ctx.fill(); ctx.stroke(); ctx.shadowBlur = 0;
-    // Face panel
-    ctx.fillStyle = '#092b32'; ctx.beginPath(); ctx.roundRect(-rx * .78, -ry * .48, rx * 1.56, ry * .92, rx * .42); ctx.fill();
-    const eyeY = -ry * .08, eyeX = rx * .36;
-    [-eyeX, eyeX].forEach((ex) => {
-      ctx.fillStyle = '#e8ffff'; ctx.beginPath(); ctx.ellipse(ex, eyeY, rx * .17, ry * .17, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#20c8d2'; ctx.beginPath(); ctx.arc(ex + pointer.x * rx * .09, eyeY + pointer.y * ry * .08, rx * .105, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#06242b'; ctx.beginPath(); ctx.arc(ex + pointer.x * rx * .11, eyeY + pointer.y * ry * .09, rx * .052, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(ex - rx * .035, eyeY - ry * .045, rx * .035, 0, Math.PI * 2); ctx.fill();
-    });
-    ctx.strokeStyle = '#6ce7d1'; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(0, ry * .2, rx * .17, .18, Math.PI - .18); ctx.stroke();
-    // Pharmacy cross badge
-    ctx.fillStyle = '#0f766e'; ctx.beginPath(); ctx.arc(0, ry * .72, rx * .19, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#fff'; ctx.fillRect(-rx * .035, ry * .62, rx * .07, ry * .2); ctx.fillRect(-rx * .1, ry * .685, rx * .2, ry * .07);
-    ctx.restore();
-    frame++; requestAnimationFrame(draw);
-  };
-  new ResizeObserver(resize).observe(canvas); resize();
-  shell.addEventListener('pointermove', (event) => {
-    const r = shell.getBoundingClientRect(); target.x = Math.max(-1, Math.min(1, (event.clientX - r.left - r.width / 2) / (r.width / 2)));
-    target.y = Math.max(-1, Math.min(1, (event.clientY - r.top - r.height / 2) / (r.height / 2)));
-  });
-  shell.addEventListener('pointerleave', () => { target = { x: 0, y: 0 }; });
-  draw();
-  // Keep the startup overlay from trapping the page if load events are delayed.
-  window.setTimeout(() => document.getElementById('boot')?.classList.add('hide'), 1800);
-})();

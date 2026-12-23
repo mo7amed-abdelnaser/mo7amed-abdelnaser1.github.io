@@ -196,17 +196,23 @@ main,.trust,.site-footer,.identity-panel,.visual-grid{position:relative;z-index:
 @media(max-width:850px){.media-showcase{margin:24px 12px}.media-stage{grid-template-columns:1fr;min-height:0}.media-main{height:360px}.media-side-a{height:270px;transform:none}.media-orbit{right:12%;top:46%}}
 @media(max-width:600px){.media-main{height:300px}.media-side-a{height:230px}.media-stage figcaption span{font-size:10px}.media-orbit{width:82px;height:82px;right:8%;top:43%}}
 
-.mascot-shell.mascot-fallback #mascotCanvas{display:none}
-.mascot-shell.mascot-fallback:after{
-  content:"✚";position:absolute;z-index:3;display:grid;place-items:center;
-  width:116px;height:116px;border-radius:38px;background:linear-gradient(145deg,#eafffb,#8cebd9);
-  color:#08796f;font-size:58px;font-weight:900;box-shadow:0 22px 65px rgba(0,0,0,.25),0 0 55px rgba(94,234,212,.3)
-}
 
-/* Reliability patch: content must never stay hidden if an animation observer fails. */
-.reveal,.visual-card,.identity-panel{opacity:1!important;transform:none!important}
-.reveal.visible,.visual-card.visible,.identity-panel.visible{opacity:1;transform:none}
-.tab[hidden]{display:none!important}
-#mascotCanvas{display:block;width:100%;height:100%;min-height:260px}
-.mascot-shell{position:relative;isolation:isolate}
-.mascot-shell.mascot-fallback:after{content:none!important}
+/* V7 interaction polish: subtle, consistent motion */
+:root { scroll-behavior: smooth; }
+button, .card, .drop, .chip, .opt, .fc, .stat, .pair {
+  transition: transform .24s cubic-bezier(.2,.75,.25,1), box-shadow .28s ease,
+              border-color .24s ease, background-color .24s ease, opacity .24s ease;
+}
+button:not(:disabled):active { transform: translateY(1px) scale(.985); }
+button:focus-visible, input:focus-visible, textarea:focus-visible {
+  outline: 2px solid rgba(45,212,191,.85); outline-offset: 3px;
+}
+.opt:not(:disabled):hover, .drop:hover { transform: translateY(-2px); }
+.tab { animation: tabReveal .38s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes tabReveal { from { opacity:0; transform:translateY(9px); } to { opacity:1; transform:translateY(0); } }
+.msg { transition: opacity .2s ease, transform .2s ease; }
+.spin { will-change: transform; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior:auto!important; animation-duration:.01ms!important;
+    animation-iteration-count:1!important; transition-duration:.01ms!important; }
+}
