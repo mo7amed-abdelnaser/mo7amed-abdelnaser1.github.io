@@ -195,3 +195,10 @@ main,.trust,.site-footer,.identity-panel,.visual-grid{position:relative;z-index:
 .footer-credit span:last-child{color:var(--brand);font-weight:800}
 @media(max-width:850px){.media-showcase{margin:24px 12px}.media-stage{grid-template-columns:1fr;min-height:0}.media-main{height:360px}.media-side-a{height:270px;transform:none}.media-orbit{right:12%;top:46%}}
 @media(max-width:600px){.media-main{height:300px}.media-side-a{height:230px}.media-stage figcaption span{font-size:10px}.media-orbit{width:82px;height:82px;right:8%;top:43%}}
+
+.mascot-shell.mascot-fallback #mascotCanvas{display:none}
+.mascot-shell.mascot-fallback:after{
+  content:"✚";position:absolute;z-index:3;display:grid;place-items:center;
+  width:116px;height:116px;border-radius:38px;background:linear-gradient(145deg,#eafffb,#8cebd9);
+  color:#08796f;font-size:58px;font-weight:900;box-shadow:0 22px 65px rgba(0,0,0,.25),0 0 55px rgba(94,234,212,.3)
+}

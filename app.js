@@ -77,6 +77,8 @@ function applyLang() {
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
   $("#langBtn").textContent = lang === "ar" ? "English" : "عربي";
+  if ($("#clearLectureBtn")) $("#clearLectureBtn").textContent = lang === "ar" ? "مسح المحاضرة" : "Clear lecture";
+  if ($("#clearDrugsBtn")) $("#clearDrugsBtn").textContent = lang === "ar" ? "مسح الكل" : "Clear all";
   $$("[data-i18n]").forEach((n) => (n.textContent = t(n.dataset.i18n)));
   $$("[data-i18n-ph]").forEach((n) => (n.placeholder = t(n.dataset.i18nPh)));
   updateCount(); renderChips(); if (state.study) renderStudy(); if (lastInter) renderInter(lastInter);
