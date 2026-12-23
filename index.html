@@ -8,6 +8,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230f766e'/><path d='M10 22l12-12M12.5 9.5a4 4 0 015.7 5.7l-3 3a4 4 0 01-5.7-5.7z' stroke='white' stroke-width='2' fill='none' stroke-linecap='round'/></svg>">
 <link rel="stylesheet" href="style.css">
 <style>.media-img-fallback{display:flex;align-items:center;justify-content:center;min-height:260px;background:radial-gradient(circle at 50% 40%,rgba(34,211,238,.18),transparent 45%),#07111d;color:#8be9ff;font-weight:700;letter-spacing:.08em}</style>
+<link rel="stylesheet" href="buddy.css">
 </head>
 <body>
 <div class="ambient"><i></i><i></i><i></i></div><div id="particles" class="particles" aria-hidden="true"></div>
@@ -143,8 +144,35 @@
 </footer>
 
 <script src="config.js"></script>
+<script src="buddy.js" defer></script>
 <script src="app.js"></script>
 <script>document.addEventListener("DOMContentLoaded",()=>{const p=document.getElementById("particles");for(let i=0;i<28;i++){const s=document.createElement("span");s.style.setProperty("--x",Math.random()*100+"vw");s.style.setProperty("--y",Math.random()*100+"vh");s.style.setProperty("--d",(7+Math.random()*12)+"s");s.style.setProperty("--delay",(-Math.random()*12)+"s");p.appendChild(s)}const obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add("visible")}),{threshold:.12});document.querySelectorAll(".reveal,.visual-card,.identity-panel").forEach(e=>obs.observe(e))});</script>
 <script>document.querySelectorAll('img').forEach(img=>{img.addEventListener('error',()=>{const box=document.createElement('div');box.className='media-img-fallback';box.textContent='PHARMAMIND VISUAL';img.replaceWith(box);});});</script>
+<!-- Tiny interactive PharmaMind companion -->
+<div id="pharma-buddy" class="pharma-buddy" aria-label="PharmaMind friendly assistant">
+  <div class="buddy-bubble" id="buddyBubble">Hii, how are you? 💜</div>
+  <button class="buddy-character" id="buddyCharacter" type="button" aria-label="Talk to Pharma Buddy">
+    <svg viewBox="0 0 120 150" role="img" aria-label="Cute chibi girl in a burgundy hoodie">
+      <defs><linearGradient id="hood" x2="1" y2="1"><stop stop-color="#9c315e"/><stop offset="1" stop-color="#4b1234"/></linearGradient><linearGradient id="skin" x2="0" y2="1"><stop stop-color="#ffe0d2"/><stop offset="1" stop-color="#eeb8a9"/></linearGradient></defs>
+      <ellipse cx="60" cy="141" rx="36" ry="6" fill="#9b6aff" opacity=".25"/>
+      <path d="M23 63 Q14 9 60 8 Q108 8 98 68 L92 113 Q60 129 28 111Z" fill="url(#hood)" stroke="#d77ca5" stroke-width="2"/>
+      <path d="M31 58 Q30 22 60 20 Q91 20 89 61 Q86 96 60 105 Q34 94 31 58Z" fill="#32152a"/>
+      <path d="M35 56 Q37 27 61 27 Q84 27 85 57 Q85 91 60 98 Q37 89 35 56Z" fill="url(#skin)"/>
+      <path d="M30 57 Q25 22 59 13 Q94 13 91 55 Q78 36 61 34 Q47 34 30 57Z" fill="#241622"/>
+      <path d="M25 59 Q15 21 49 10 Q22 17 20 48Z M91 56 Q105 19 74 10 Q98 22 98 48Z" fill="url(#hood)"/>
+      <ellipse cx="47" cy="62" rx="8" ry="11" fill="#fff"/><ellipse cx="73" cy="62" rx="8" ry="11" fill="#fff"/>
+      <g class="buddy-pupils"><ellipse cx="49" cy="64" rx="5" ry="8" fill="#39233d"/><ellipse cx="75" cy="64" rx="5" ry="8" fill="#39233d"/><circle cx="51" cy="60" r="2.4" fill="#fff"/><circle cx="77" cy="60" r="2.4" fill="#fff"/></g>
+      <path d="M39 49 Q47 44 54 49 M66 49 Q74 44 81 49" fill="none" stroke="#492538" stroke-width="2.5" stroke-linecap="round"/>
+      <ellipse cx="36" cy="77" rx="7" ry="3.5" fill="#f58d9e" opacity=".6"/><ellipse cx="84" cy="77" rx="7" ry="3.5" fill="#f58d9e" opacity=".6"/>
+      <path d="M53 81 Q60 91 68 81" fill="none" stroke="#a94a66" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M28 101 Q60 88 92 101 L105 139 Q60 151 15 139Z" fill="url(#hood)" stroke="#d77ca5" stroke-width="2"/>
+      <path d="M52 100 L60 114 L68 100" fill="none" stroke="#f6dbe8" stroke-width="3"/><path d="M60 113 L60 137" stroke="#f6dbe8" stroke-width="2"/>
+      <path d="M44 107 Q35 119 45 126 M76 107 Q85 119 75 126" fill="none" stroke="#f3c8dc" stroke-width="4" stroke-linecap="round"/>
+    </svg>
+    <span class="buddy-spark">✦</span>
+  </button>
+  <span class="buddy-hint">Tap to play ✨</span>
+</div>
+
 </body>
 </html>
